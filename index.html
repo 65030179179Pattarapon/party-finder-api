@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Finder | ตี้ไหนดี?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Prompt', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        /* เพิ่มต่อจาก CSS เดิม */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .bg-animated {
+            background: linear-gradient(-45deg, #f5f7fa, #e4efff, #e0f2fe, #f5f5f7);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="bg-animated text-[#1d1d1f] min-h-screen font-sans">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-[#f5f5f7] z-[100] flex items-center justify-center transition-opacity duration-500">
+        <div class="bg-white p-10 rounded-3xl shadow-xl max-w-sm w-full text-center mx-4 transform transition-all animate-fade-in">
+            <div class="w-20 h-20 bg-gradient-to-br from-[#0071e3] to-[#409cff] text-white rounded-3xl flex items-center justify-center text-4xl shadow-md mx-auto mb-6">🔥</div>
+            <h2 class="text-2xl font-bold mb-2">เข้าสู่ Party Finder</h2>
+            <input type="text" id="usernameInput" placeholder="ชื่อเล่นของคุณ..." class="w-full p-4 rounded-2xl bg-[#f5f5f7] border-none focus:ring-2 focus:ring-[#0071e3] mb-4 text-center font-medium text-lg">
+            <button onclick="handleLogin()" class="w-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white py-4 rounded-2xl font-medium transition-all shadow-md">เข้าใช้งานเลย 🚀</button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="w-full px-6 lg:px-12 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-[#0071e3] to-[#409cff] text-white rounded-xl flex items-center justify-center text-xl shadow-md">🔥</div>
+                <span class="text-2xl font-bold tracking-tight text-[#1d1d1f]">Party Finder</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <div class="relative cursor-pointer" onclick="toggleNotif()">
+                    <span class="text-2xl">🔔</span>
+                    <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center hidden">0</span>
+                    <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-72 bg-white rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 p-4 z-50 max-h-64 overflow-y-auto no-scrollbar">
+                        <h4 class="font-semibold text-gray-800 mb-2 border-b pb-2">การแจ้งเตือน</h4>
+                        <div id="notifList" class="text-sm text-gray-500 flex flex-col gap-2"><p class="text-center py-4">ยังไม่มีการแจ้งเตือน</p></div>
+                    </div>
+                </div>
+                <div onclick="logout()" class="flex items-center gap-3 bg-[#f5f5f7] py-1.5 px-2 pl-4 rounded-full border border-gray-200 cursor-pointer">
+                    <span id="profileName" class="hidden sm:block text-sm font-medium text-gray-700"></span>
+                    <img id="profileImg" src="" alt="Profile" class="w-8 h-8 rounded-full shadow-sm bg-gray-200">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 px-4 lg:px-12 pt-8 pb-12">
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-[0_2px_20px_rgba(0,0,0,0.04)]">
+                <h2 class="text-2xl font-semibold mb-6">ตั้งตี้ใหม่</h2>
+                <div class="flex flex-col gap-5">
+                    <input type="text" id="activityInput" placeholder="กิจกรรมที่อยากทำ" class="w-full p-4 rounded-2xl bg-[#f5f5f7] border-none focus:ring-2 focus:ring-[#0071e3] outline-none">
+                    <input type="number" id="peopleInput" placeholder="รับคนทั้งหมด (คน)" class="w-full p-4 rounded-2xl bg-[#f5f5f7] border-none focus:ring-2 focus:ring-[#0071e3] outline-none">
+                    <input type="datetime-local" id="appointmentTimeInput" class="w-full p-4 rounded-2xl bg-[#f5f5f7] border-none focus:ring-2 focus:ring-[#0071e3] outline-none text-gray-700">
+                    <button onclick="createNewParty()" class="bg-[#0071e3] hover:bg-[#0077ED] text-white font-medium py-4 rounded-2xl transition-all active:scale-95">สร้างตี้</button>
+                </div>
+            </div>
+            <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-[0_2px_20px_rgba(0,0,0,0.04)] sticky top-24">
+                <h2 class="text-xl font-semibold mb-4 text-[#0071e3]">✨ ตี้ของฉัน</h2>
+                <div id="myJoinedPartiesList" class="flex flex-col gap-3"></div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col h-full">
+            <h2 class="text-2xl font-semibold mb-6 pl-2">ตี้ที่กำลังหาคน</h2>
+            <div id="partyFeed" class="flex-grow"></div>
+            <div id="pagination" class="flex justify-center items-center gap-2 mt-8 mb-4"></div>
+        </div>
+    </main>
+
+    <script>
+        let currentUser = localStorage.getItem('partyUsername');
+        let parties = [];
+        let notifications = [];
+        let currentPage = 1;
+        const itemsPerPage = 3;
+
+        function checkLoginStatus() {
+            if (!currentUser) document.getElementById('loginScreen').classList.remove('hidden');
+            else {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('profileName').innerText = currentUser;
+                document.getElementById('profileImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser)}&background=0071e3&color=fff&rounded=true&bold=true`;
+                fetchParties();
+            }
+        }
+
+        function handleLogin() {
+            const input = document.getElementById('usernameInput').value.trim();
+            if (input) { currentUser = input; localStorage.setItem('partyUsername', currentUser); checkLoginStatus(); }
+        }
+
+        function logout() {
+            if(confirm('เปลี่ยนชื่อผู้ใช้งาน?')) { localStorage.removeItem('partyUsername'); currentUser = null; checkLoginStatus(); }
+        }
+
+        function formatThaiDateTime(dateString) {
+            return new Date(dateString).toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+
+        async function fetchParties() {
+            try {
+                const response = await fetch('http://localhost:3000/api/parties');
+                const data = await response.json();
+                
+                // 🛡️ เช็กก่อนว่าสิ่งที่ได้มา เป็นข้อมูลตี้ (Array) จริงๆ หรือเป็นข้อความ Error
+                if (Array.isArray(data)) {
+                    const now = new Date();
+                    parties = data.filter(p => new Date(p.apptTime) > now);
+                    renderParties();
+                    renderMyJoinedParties();
+                } else {
+                    // ถ้าเซิร์ฟเวอร์ส่ง Error กลับมา ให้แจ้งเตือนบนหน้าเว็บ
+                    console.error("เซิร์ฟเวอร์ส่ง Error กลับมา:", data.message);
+                    alert("เชื่อมต่อฐานข้อมูลล้มเหลว: " + data.message);
+                }
+            } catch (error) { 
+                console.error('เกิดข้อผิดพลาดในการดึงข้อมูล:', error); 
+            }
+        }
+
+        async function createNewParty() {
+            const title = document.getElementById('activityInput').value;
+            const people = document.getElementById('peopleInput').value;
+            const apptTime = document.getElementById('appointmentTimeInput').value;
+            if (!title || !people || !apptTime) return alert("กรอกข้อมูลให้ครบ!");
+            
+            await fetch('http://localhost:3000/api/parties', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, maxPeople: parseInt(people), apptTime, creator: currentUser })
+            });
+            fetchParties();
+            
+            // เพิ่มคำสั่งล้างข้อมูลให้ครบทั้ง 3 ช่อง
+            document.getElementById('activityInput').value = '';
+            document.getElementById('peopleInput').value = '';
+            document.getElementById('appointmentTimeInput').value = '';
+        }
+
+        async function joinParty(id, partyTitle) {
+            await fetch(`http://localhost:3000/api/parties/${id}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser }) });
+            fetchParties();
+        }
+
+        async function leaveParty(id, partyTitle) {
+            await fetch(`http://localhost:3000/api/parties/${id}/leave`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser }) });
+            fetchParties();
+        }
+
+        async function deleteParty(id) {
+            // เช็กการกดยืนยันจาก Pop-up
+            if(confirm('คุณแน่ใจหรือไม่ว่าต้องการลบกิจกรรมนี้? (ลบแล้วกู้คืนไม่ได้นะ)')) {
+                try {
+                    await fetch(`http://localhost:3000/api/parties/${id}`, { 
+                        method: 'DELETE' 
+                    });
+                    fetchParties(); // โหลดข้อมูลใหม่เพื่อให้ตี้หายไปจากหน้าจอ
+                } catch (error) {
+                    alert('เกิดข้อผิดพลาดในการลบตี้');
+                }
+            }
+        }
+
+        function renderMyJoinedParties() {
+            const container = document.getElementById('myJoinedPartiesList');
+            container.innerHTML = '';
+            const myParties = parties.filter(p => p.joinedUsers && p.joinedUsers.includes(currentUser));
+            
+            if (myParties.length === 0) {
+                container.innerHTML = `<p class="text-gray-400 text-sm text-center">ยังไม่ได้จอยตี้ไหนเลย</p>`;
+            } else {
+                myParties.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = "p-4 bg-[#f5f5f7] rounded-2xl flex flex-col gap-2 animate-fade-in";
+                    
+                    // 📌 แก้ไขโครงสร้าง HTML ตรงนี้ โดยเอาปุ่มยกเลิกไปใส่ใน <div class="flex justify-end">
+                    card.innerHTML = `
+                        <h4 class="font-semibold text-sm">${p.title}</h4>
+                        <div class="text-xs text-gray-500">🗓️ ${formatThaiDateTime(p.apptTime)}</div>
+                        <div class="flex justify-end w-full mt-1">
+                            <button onclick="leaveParty(${p.id}, '${p.title}')" class="text-xs text-red-500 hover:text-red-700 underline transition-colors active:scale-95">ยกเลิก</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        }
+
+        function renderParties() {
+            const feed = document.getElementById('partyFeed');
+            feed.innerHTML = '';
+        parties.slice((currentPage-1)*itemsPerPage, currentPage*itemsPerPage).forEach(p => {
+                const joined = p.joinedUsers.includes(currentUser);
+                const isFull = p.joinedUsers.length >= p.maxPeople;
+                
+                // --- สิ่งที่เพิ่มเข้ามา: เช็กว่าเป็นคนสร้างตี้หรือไม่ ---
+                const isCreator = p.creator === currentUser;
+                
+                // สร้าง Avatar ของคนที่จอยตี้
+                const avatars = p.joinedUsers.map(user => 
+                    `<img class="h-8 w-8 rounded-full border-2 border-white shadow-sm" src="https://ui-avatars.com/api/?name=${encodeURIComponent(user)}&background=random&color=fff&bold=true" title="${user}">`
+                ).join('');
+
+                const card = document.createElement('div');
+                // --- สิ่งที่เพิ่มเข้ามา: ใส่คำว่า relative ต่อท้าย className เพื่อให้ปุ่มถังขยะเกาะมุมขวาบนได้ ---
+                card.className = "bg-white p-6 rounded-3xl shadow-sm mb-5 animate-fade-in relative";
+                card.innerHTML = `
+                    <h3 class="text-xl font-semibold mb-1 pr-8">${p.title}</h3>
+                    
+                    <!-- --- สิ่งที่เพิ่มเข้ามา: ปุ่มถังขยะ (จะแสดงก็ต่อเมื่อ isCreator เป็น true) --- -->
+                    ${isCreator ? `<button onclick="deleteParty(${p.id})" class="absolute top-6 right-6 text-2xl text-gray-300 hover:text-red-500 transition-colors" title="ลบกิจกรรมนี้">🗑️</button>` : ''}
+                    
+                    <div class="flex items-center gap-2 mb-3">
+                        <img class="h-6 w-6 rounded-full" src="https://ui-avatars.com/api/?name=${encodeURIComponent(p.creator)}&background=0071e3&color=fff" title="${p.creator}">
+                        <p class="text-sm text-gray-600">สร้างโดย: <span class="font-semibold">${p.creator}</span></p>
+                    </div>
+                    <div class="text-sm bg-[#f5f5f7] inline-block px-3 py-1 rounded-xl mb-3">🗓️ นัด: ${formatThaiDateTime(p.apptTime)}</div>
+                    
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-500 mb-1">ผู้เข้าร่วม (${p.joinedUsers.length}/${p.maxPeople}):</p>
+                        <div class="flex -space-x-2">${avatars}</div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="${joined ? 'leaveParty' : 'joinParty'}(${p.id}, '${p.title}')" class="px-6 py-3 rounded-full font-medium ${joined ? 'bg-green-100 text-green-700' : 'bg-[#1d1d1f] text-white'}">${joined ? '✓ จอยแล้ว' : 'ขอจอย'}</button>
+                    </div>`;
+                feed.appendChild(card);
+            });
+        }
+        
+        checkLoginStatus();
+    </script>
+</body>
+</html>
